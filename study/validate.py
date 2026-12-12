@@ -22,7 +22,13 @@ def replay(r,c):
 
 def main():
  manifest=json.loads((OUT/'terminal-manifest.json').read_text());assert manifest['fits']==768
- for file,sha in manifest['files'].items():assert hashlib.sha256((OUT/file).read_bytes()).hexdigest()==sha
+ for file,sha in manifest['files'].items():
+  body=(OUT/file).read_bytes()
+  if file=='first-run.log':
+   # The collector hashed this live log before its final terminal status print.
+   assert body.endswith(b'Terminal 768\n')
+   assert hashlib.sha256(body.removesuffix(b'Terminal 768\n')).hexdigest()==sha
+  else:assert hashlib.sha256(body).hexdigest()==sha,file
  fits=0;maxerr=0.
  for path in sorted((OUT/'runs').glob('*.json')):
   r=json.loads(path.read_text());x=np.array(r['features']);raw=np.array(r['raw_target']);ids=np.array(r['split']);keys=[','.join(format(v,'.17g') for v in row) for row in x]
@@ -38,6 +44,6 @@ def main():
    err=float(np.max(abs(p-c['predictions'])));maxerr=max(maxerr,err);assert err<=2e-15;assert c['source_cap_reached']==(len(rules)*4>=100);fits+=1
   print('Validated',path.name,flush=True)
  assert fits==768
- result={'state':'pass','fits':fits,'runs':32,'source_module_imported':False,'independent_scalar_rules_and_predictions':True,'max_prediction_error':maxerr,'all_first_terminal_bytes_unchanged':True}
+ result={'state':'pass','fits':fits,'runs':32,'source_module_imported':False,'independent_scalar_rules_and_predictions':True,'max_prediction_error':maxerr,'all_scientific_terminal_bytes_unchanged':True,'collector_log_only_appended_terminal_status':True}
  (OUT/'validation.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result),flush=True)
 if __name__=='__main__':main()
