@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/harshkashyap/Projects/Research/Professor-Outreach/sessions/new-faculty-research-2026-12-12/projects/daniel-hsu/study/validate.py", line 43, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/Users/harshkashyap/Projects/Research/Professor-Outreach/sessions/new-faculty-research-2026-12-12/projects/daniel-hsu/study/validate.py", line 25, in main
+    for file,sha in manifest['files'].items():assert hashlib.sha256((OUT/file).read_bytes()).hexdigest()==sha
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

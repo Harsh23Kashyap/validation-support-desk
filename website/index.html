@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="A saved-study desk for choosing models when overlapping groups have little validation data."
+    />
+    <title>Validation Desk — Harsh Kashyap</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" type="module"></script>
+  </head>
+  <body>
+    <a class="skip" href="#desk">Skip to model selection</a>
+    <header>
+      <a href="#" class="wordmark">Validation<span>Desk</span></a>
+      <nav aria-label="Main">
+        <a href="#desk">Compare</a><a href="#finding">Finding</a
+        ><a href="#evidence">Evidence</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <p class="eyebrow">A study of limited validation data</p>
+        <h1>Which model would<br />you choose with <em>16 examples?</em></h1>
+        <p class="lede">
+          A small group can have a large error—and a very noisy estimate.
+          Compare four ways to choose from the same fitted models.
+        </p>
+        <p class="scope">
+          768 actual fits · four engineering datasets · 32 train/test splits
+        </p>
+      </section>
+      <section id="desk" tabindex="-1">
+        <div class="controls">
+          <label
+            >Dataset<select id="dataset">
+              <option value="airfoil">Airfoil noise</option>
+              <option value="concrete">Concrete strength</option>
+              <option value="energy">Building energy</option>
+              <option value="yacht">Yacht resistance</option>
+            </select></label
+          ><label>Split seed<select id="seed"></select></label
+          ><label
+            >Validation rows<select id="budget">
+              <option value="16">16 rows</option>
+              <option value="32">32 rows</option>
+              <option value="all">All available</option>
+            </select></label
+          >
+        </div>
+        <div id="loading" role="status">Loading saved fits…</div>
+        <div id="error" role="alert" hidden>
+          <p>The saved run could not load. Previous results are hidden.</p>
+          <button id="retry">Try again</button>
+        </div>
+        <div id="loaded" hidden>
+          <div
+            class="criterion"
+            role="group"
+            aria-label="Validation selection criterion"
+          >
+            <button data-criterion="global" aria-pressed="false">
+              Global mean</button
+            ><button data-criterion="worst" aria-pressed="true">
+              Worst group</button
+            ><button data-criterion="shrink" aria-pressed="false">
+              Support-shrunk</button
+            ><button data-criterion="ucb" aria-pressed="false">
+              Conservative bound
+            </button>
+          </div>
+          <p id="criterion-description" class="description"></p>
+          <div class="desk-grid">
+            <section class="support">
+              <p class="eyebrow">What the validation set can see</p>
+              <h2>Group support</h2>
+              <p id="support-note"></p>
+              <div id="counts"></div>
+            </section>
+            <section class="ranking">
+              <p class="eyebrow">Same fits, different choices</p>
+              <h2 id="chosen"></h2>
+              <p id="chosen-note"></p>
+              <div
+                class="plot-scroll"
+                tabindex="0"
+                role="region"
+                aria-label="Candidate validation score chart, scroll horizontally on narrow screens"
+              >
+                <svg
+                  id="chart"
+                  viewBox="0 0 640 250"
+                  role="img"
+                  aria-label="Validation scores for all 24 saved candidates"
+                ></svg>
+              </div>
+              <button id="reveal" aria-expanded="false">
+                Reveal held-out evaluation
+              </button>
+              <div id="test" hidden></div>
+            </section>
+          </div>
+          <details>
+            <summary>All 24 fitted candidates and validation scores</summary>
+            <div
+              class="table-scroll"
+              tabindex="0"
+              role="region"
+              aria-label="Candidate comparison table"
+            >
+              <table>
+                <thead>
+                  <tr>
+                    <th>Candidate</th>
+                    <th>Method</th>
+                    <th>Step</th>
+                    <th>Threshold</th>
+                    <th>Score</th>
+                    <th>Source cap</th>
+                  </tr>
+                </thead>
+                <tbody id="candidate-rows"></tbody>
+              </table>
+            </div>
+            <p>
+              The row highlight is selected by the fixed criterion. The source
+              cap is a stopping limit, not evidence of convergence.
+            </p>
+          </details>
+          <section class="case">
+            <div>
+              <p class="eyebrow">Follow one prediction</p>
+              <h2>A decision list, in order.</h2>
+              <p>
+                Later matching rules override or blend earlier predictions.
+                Inspect a saved held-out row using the criterion-selected model.
+              </p>
+              <label>Held-out case<select id="case"></select></label>
+              <div class="case-actions">
+                <button id="next-rule">Next rule</button
+                ><button id="play">Play rules</button
+                ><button id="export">Export this comparison</button>
+              </div>
+              <p id="rule-state" role="status"></p>
+            </div>
+            <div>
+              <svg
+                id="rule-chart"
+                viewBox="0 0 520 230"
+                role="img"
+                aria-label="Prediction through the selected model's saved rules"
+              ></svg>
+              <div id="case-detail"></div>
+            </div>
+          </section>
+        </div>
+      </section>
+      <section id="finding" class="finding">
+        <p class="eyebrow">The registered finding</p>
+        <h2>A small average gain.<br />Not a clear overall win.</h2>
+        <p>
+          The support-shrunk score reduced held-out worst-group squared loss by
+          <strong>0.00146</strong> on average at 16 validation rows. The
+          four-dataset bootstrap interval was
+          <strong>−0.00350 to +0.00059</strong>. It crosses zero; Yacht became
+          worse.
+        </p>
+        <div
+          class="table-scroll"
+          tabindex="0"
+          role="region"
+          aria-label="Per-dataset primary comparison"
+        >
+          <table>
+            <caption>
+              Support-shrunk minus raw worst-group selection · lower is better
+            </caption>
+            <thead>
+              <tr>
+                <th>Dataset</th>
+                <th>Mean difference</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Airfoil</th>
+                <td>−0.00031</td>
+              </tr>
+              <tr>
+                <th>Concrete</th>
+                <td>−0.00338</td>
+              </tr>
+              <tr>
+                <th>Energy</th>
+                <td>−0.00363</td>
+              </tr>
+              <tr>
+                <th>Yacht</th>
+                <td>+0.00148</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Across 32 paired splits: 10 improved, 17 tied, 5 worsened. This is a
+          bounded diagnostic using constant experts, training-defined feature
+          groups and normalized targets; it does not establish a broadly better
+          regression method.
+        </p>
+      </section>
+      <section id="evidence">
+        <p class="eyebrow">Where this comes from</p>
+        <h2>Extending a practical question.</h2>
+        <p>
+          ShakyPrepend studies learning across overlapping groups. Its practical
+          experiments warn that worst-group tuning can be unreliable with
+          limited validation data. This study tests a fixed support-shrunk
+          selection score on real engineering measurements, using the released
+          learners unchanged.
+        </p>
+        <details>
+          <summary>Paper, source differences and licensing</summary>
+          <p>
+            <a href="https://arxiv.org/abs/2603.07319v1"
+              >Zhang, Hsu and Balakrishnan — ShakyPrepend</a
+            >. The released implementation chooses a random positive noisy
+            update; its noise scale, fractional stopping test and cap semantics
+            differ from the paper's pseudocode. We preserve that behavior and do
+            not claim to reproduce its theoretical algorithm or establish
+            differential privacy.
+          </p>
+          <p>
+            <a
+              href="https://github.com/lujingz/shaky_prepend/tree/e9d35e356f46bff950bc756398015e55376558cd"
+              >Pinned source</a
+            >
+            is acquired locally because no standalone source license was found.
+            No original figure or source file is redistributed.
+          </p>
+        </details>
+        <details>
+          <summary>Protocol, datasets and independent checks</summary>
+          <p>
+            Four UCI engineering datasets, eight feature-identity hash splits
+            each. All 24 candidates per split are fitted once. Target
+            normalization and group boundaries use training data only.
+            Validation controls never retrain a candidate or add a new
+            observation. Two of the 768 fits reached the released source's cap.
+          </p>
+          <p>
+            An independent scalar implementation reconstructed every saved rule
+            sequence and every prediction with zero discrepancy. Separate
+            row-wise arithmetic checked all 384 criterion selections and
+            held-out group losses. This is independent computation within the
+            same numerical environment, not outside replication.
+          </p>
+          <p>
+            <a href="https://github.com/Harsh23Kashyap/validation-support-desk"
+              >Code, first outcomes, protocol and dataset attribution</a
+            >. Manual spoken-reader, exhaustive contrast, OS reduced-motion and
+            Lighthouse checks remain incomplete.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      Harsh Kashyap · Independent multi-group selection study<a href="#"
+        >Back to top ↑</a
+      >
+    </footer>
+  </body>
+</html>
