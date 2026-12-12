@@ -1,0 +1,19 @@
+{
+  "paper_url": "https://arxiv.org/abs/2603.07319v1",
+  "paper_sha256": "d9d0d8830a549ddffa31418cf404045a7322d0de99f47bbec410b1c932f3e31c",
+  "source_url": "https://github.com/lujingz/shaky_prepend",
+  "source_pin": "e9d35e356f46bff950bc756398015e55376558cd",
+  "files": {
+    "requirements.txt": "a1972c7630ba8cb822907df6aefb66863fbd757b74e743372058e7981d60b8f4",
+    "environment.yml": "5b74ccc890ddcb61b8f47cfc7bbd62ecdbce1046b14f7462110de1ac1224c76e",
+    "Readme.md": "96bbffc432c0fa8f44d64236158b5b2f7841779279a4d2e155ebbf57bb34d8ca",
+    ".gitignore": "53f0c100a33a56ebada040287b3d0f5dbab21c6ec6b66209fec5515c508f1144",
+    "utils.py": "baef62e2eef30fb300eab0a2b851257c0ec6e2c0027f3d7656331919f3088afc",
+    "simulation_experiment.py": "37042d02c9733a7e070b1b7a00cb3c3773d8fbf5e4296120d8d7f4b5fe915b22",
+    "src/sleeping_expert.py": "e4a99c287efed1dd5f937d152bd3522c4e1197e86ad4f8945b051885637d00dd",
+    "src/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "src/shaky_prepend.py": "ce60f5eb63c2340ca724c4413acd0492cf84d09fde1d19477234519484606664",
+    "src/prepend.py": "e60e91f98031dd5bce49fab732ab64901ec034279dc56f090a240d56ff3c37e7"
+  },
+  "license": "No source license found; acquire locally, do not vendor source/figures"
+}
